@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бурятская викторина · 10 вопросов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #3b2a1a;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(200, 160, 80, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(180, 120, 50, 0.2) 0%, transparent 35%),
+                repeating-linear-gradient(45deg, #2e1e0e 0px, #2e1e0e 2px, #3a2818 2px, #3a2818 6px);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* БУРЯТСКИЕ ОРНАМЕНТЫ (узорные рамки и элементы) */
+        .quiz-container {
+            position: relative;
+            max-width: 850px;
+            width: 100%;
+            background: #fdf3e0;
+            background-image: linear-gradient(145deg, #f7e9d7 0%, #f2dfc2 100%);
+            padding: 2.5rem 2rem 2rem 2rem;
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6), 0 0 0 2px #aa7e4c inset;
+            border: 8px solid #b5874a;
+            border-top-color: #dbb878;
+            border-left-color: #c79a5a;
+            border-right-color: #9b6e3a;
+            border-bottom-color: #7a562e;
+        }
+
+        /* Бурятский орнамент "узор" на рамке (декоративные полосы) */
+        .quiz-container::before {
+            content: "";
+            position: absolute;
+            top: -6px;
+            left: 20px;
+            right: 20px;
+            height: 12px;
+            background: repeating-linear-gradient(90deg, 
+                #d4a259 0px, #d4a259 8px, 
+                #8b5e2c 8px, #8b5e2c 16px,
+                #d4a259 16px, #d4a259 24px,
+                #5e3e1c 24px, #5e3e1c 32px);
+            border-radius: 20px;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .quiz-container::after {
+            content: "САЙН БАЙНА";
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f3e2c8;
+            padding: 4px 30px;
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            color: #6b4e2a;
+            border-radius: 30px;
+            border: 2px solid #b5874a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 1px 1px 0 #e7cfaa;
+        }
+
+        /* Заголовок с бурятским колоритом */
+        .header-motif {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header-motif h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #3a2818;
+            text-shadow: 2px 2px 0 #dbbd8d, 4px 4px 0 rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+            border-bottom: 3px double #b5874a;
+            padding-bottom: 6px;
+            font-family: 'Georgia', serif;
+            text-align: center;
+        }
+
+        .ornament-icon {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 4px 2px rgba(0,0,0,0.2));
+            color: #a77b3c;
+        }
+
+        /* Статус бар: вопрос и таймер */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #dac29b;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 2px solid #b5874a;
+            box-shadow: inset 0 0 10px #be9e72, 0 5px 0 #6b4e2a;
+            color: #2b1e0e;
+            font-weight: bold;
+        }
+
+        .question-counter {
+            font-size: 1.2rem;
+            background: #3b2a1a;
+            color: #f3e2c8;
+            padding: 6px 18px;
+            border-radius: 40px;
+            box-shadow: inset 0 -2px 0 #84613a;
+            letter-spacing: 1px;
+        }
+
+        .timer-box {
+            font-size: 2rem;
+            font-family: 'Courier New', monospace;
+            background: #1e140a;
+            color: #fadf9f;
+            padding: 4px 20px;
+            border-radius: 50px;
+            box-shadow: 0 0 0 3px #c7a15e, 0 0 15px #ffd78c;
+            letter-spacing: 4px;
+            font-weight: 800;
+            text-shadow: 0 0 8px #ffb347;
+        }
+
+        .timer-box.warning {
+            color: #ff6b4a;
+            text-shadow: 0 0 12px #ff3b1f;
+            box-shadow: 0 0 0 3px #b33e1a, 0 0 20px #ff5e3a;
+        }
+
+        /* Основной блок вопроса */
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2e1e0e;
+            text-align: center;
+            padding: 20px 10px;
+            line-height: 1.4;
+            background: #faf0dd;
+            border-radius: 80px 20px 80px 20px;
+            border: 2px solid #c8a874;
+            box-shadow: inset 0 -5px 0 #b19462, 0 10px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            word-break: break-word;
+        }
+
+        /* Варианты ответов */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0 30px;
+        }
+
+        .answer-btn {
+            background: #f3e7d3;
+            border: 4px solid #b5874a;
+            border-radius: 30px 10px 30px 10px;
+            padding: 16px 12px;
+            font-size: 1.3rem;
+            font-family: 'Georgia', serif;
+            font-weight: 600;
+            color: #2e1e0e;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 7px 0 #7a562e, 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            word-break: break-word;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: #ffeacb;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #7a562e, 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .answer-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #7a562e;
+        }
+
+        .answer-btn.correct-guess {
+            background: #7da86b;
+            border-color: #3e6b2e;
+            color: #f9ffe6;
+            box-shadow: 0 5px 0 #2e4d20;
+        }
+
+        .answer-btn.wrong-guess {
+            background: #b35e4b;
+            border-color: #7e2e1e;
+            color: #f9e6e6;
+            box-shadow: 0 5px 0 #542015;
+        }
+
+        .answer-btn:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #7a562e;
+        }
+
+        /* Финальный экран */
+        .result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5rem;
+            color: #2e1e0e;
+            background: #e9d8bc;
+            padding: 20px 40px;
+            border-radius: 60px 20px 60px 20px;
+            border: 4px solid #b5874a;
+            box-shadow: 0 10px 0 #7a562e;
+            margin: 30px 0;
+            letter-spacing: 2px;
+        }
+
+        .score-big {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: #7a4e1a;
+            text-shadow: 4px 4px 0 #e7c28e, 8px 8px 0 rgba(0,0,0,0.1);
+            margin: 10px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Мелкий орнаментальный декор */
+        .ornament-line {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 2rem;
+            color: #b5874a;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container { padding: 2rem 1rem 1.5rem; }
+            .header-motif h1 { font-size: 1.5rem; }
+            .status-bar { flex-direction: column; gap: 12px; }
+            .answers-grid { grid-template-columns: 1fr; }
+            .question-text { font-size: 1.4rem; }
+            .answer-btn { font-size: 1.1rem; min-height: 65px; }
+            .timer-box { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="header-motif">
+        <span class="ornament-icon">✦</span>
+        <h1>БУРЯАД ХЭЛЭН. ТЕСТ</h1>
+        <span class="ornament-icon">✦</span>
+    </div>
+    <div class="ornament-line">᛭ ᛭ ᛭ ᛭ ᛭ ᛭ ᛭</div>
+
+    <!-- Экран викторины -->
+    <div id="quizScreen">
+        <div class="status-bar">
+            <div class="question-counter" id="questionCounter">Вопрос 1 / 10</div>
+            <div class="timer-box" id="timerDisplay">60</div>
+        </div>
+
+        <div class="question-text" id="questionText">Загрузка...</div>
+
+        <div class="answers-grid" id="answersContainer"></div>
+
+        <div class="ornament-line" style="margin-top: 10px;">❖ ❖ ❖</div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="resultScreen" class="result-screen">
+        <div class="ornament-line">☯ БЭРХЭ БАЙНАШ! ☯</div>
+        <h2>ВИКТОРИНА ДУУhАА</h2>
+        <div>Правильных ответов:</div>
+        <div class="score-big" id="finalScore">0</div>
+        <div style="font-size: 1.6rem; color: #5e3e1c;">из 10</div>
+        <div class="ornament-line" style="margin-top: 30px;">✿ ✿ ✿</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- ВОПРОСЫ (10 штук с бурятским колоритом) ----------
+        const questions = [
+            {
+                question: "Выбери лишнее?",
+                options: ["үндэһэн", "һуури", "хабар", "залгалта"],
+                correct: 2
+            },
+            {
+                question: "Выберите часть речи, которая указывает на действие?",
+                options: ["юумэнэй", "түлөөнэй", "дахуул", "үйлэ"],
+                correct: 3
+            },
+            {
+                question: "Каким членом предложения может быть наречие - дайбар үгэ?",
+                options: ["ушарлагша", "нэрлүүлэгшэ", "элирхэйлэгшэ", "нэмэлтэ"],
+                correct: 0
+            },
+            {
+                question: "Выбери лишнее?",
+                options: ["хамтын", "гаралай", "хашалган", "юумэнэй"],
+                correct: 2
+            },
+            {
+                question: "Какое окончание должно быть в орудном падеже в слове ЭРБЭЭХЭЙ?",
+                options: ["эрбээхэйн", "эрбээхэйдэ", "эрбээхэйгээр", "эрбээхэйһээ"],
+                correct: 2
+            },
+            {
+                question: "Выберите правильный перевод слова ГОЛОДНЫЙ?",
+                options: ["үлэн", "үүлэн", "үйлэ", "үүдэн"],
+                correct: 0
+            },
+            {
+                question: "Выберите самостоятельную часть речи",
+                options: ["тэмдэгэй", "дахуул", "союз", "холболто"],
+                correct: 0
+            },
+            {
+                question: "Выберите окончание родительного падежа?",
+                options: ["да", "-тай", "-ые", "-гай"],
+                correct: 3
+            },
+            {
+                question: "Укажите общую часть однокоренных слов?",
+                options: ["үндэһэн", "һуури", "залгабари", "залгалта"],
+                correct: 0
+            },
+            {
+                question: "Выберите перевод слова ЕХЭ?",
+                options: ["малый", "красивый", "большой", "хороший"],
+                correct: 2
+            }
+        ];
+
+        // ---------- ПЕРЕМЕННЫЕ СОСТОЯНИЯ ----------
+        let currentIndex = 0;                // индекс текущего вопроса (0-9)
+        let correctCount = 0;               // правильные ответы
+        let timerInterval = null;
+        let timeLeft = 60;                  // 60 секунд
+        let isAnswered = false;             // блокировка на время между вопросами
+        let gameActive = true;
+
+        // DOM элементы
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionCounter = document.getElementById('questionCounter');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const questionText = document.getElementById('questionText');
+        const answersContainer = document.getElementById('answersContainer');
+        const finalScore = document.getElementById('finalScore');
+
+        // ---------- ФУНКЦИИ ----------
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            timeLeft = 60;
+            timerDisplay.textContent = timeLeft;
+            timerDisplay.classList.remove('warning');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    // Время вышло — засчитываем как неправильный, переходим к следующему
+                    if (!isAnswered && gameActive) {
+                        handleTimeout();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Обработка истечения времени
+        function handleTimeout() {
+            if (!gameActive) return;
+            isAnswered = true;
+            stopTimer();
+            // Блокируем кнопки, показываем правильный ответ (подсветка)
+            const allButtons = document.querySelectorAll('.answer-btn');
+            const correctIdx = questions[currentIndex].correct;
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIdx) {
+                    btn.classList.add('correct-guess');
+                }
+            });
+            // Не увеличиваем correctCount (ответ неверный/просрочен)
+            // Переходим к следующему вопросу через 1.3 сек
+            setTimeout(() => {
+                if (gameActive) {
+                    moveToNextQuestion();
+                }
+            }, 1300);
+        }
+
+        // Переход к следующему вопросу (или завершение)
+        function moveToNextQuestion() {
+            if (!gameActive) return;
+
+            if (currentIndex === questions.length - 1) {
+                // Это был последний вопрос — показываем результаты
+                showResults();
+                return;
+            }
+
+            // Иначе переключаем на следующий
+            currentIndex++;
+            isAnswered = false;
+            renderQuestion(currentIndex);
+            startTimer();
+        }
+
+        // Отрисовка вопроса по индексу
+        function renderQuestion(index) {
+            const q = questions[index];
+            // Обновляем счётчик вопросов
+            questionCounter.textContent = `Вопрос ${index + 1} / ${questions.length}`;
+            questionText.textContent = q.question;
+
+            // Очищаем и создаём кнопки ответов
+            answersContainer.innerHTML = '';
+            q.options.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                btn.classList.add('answer-btn');
+                btn.textContent = option;
+                btn.dataset.optIndex = optIndex;
+                btn.addEventListener('click', () => handleAnswerClick(optIndex, btn));
+                answersContainer.appendChild(btn);
+            });
+
+            // Сбрасываем таймер (на случай, если был warning)
+            timerDisplay.classList.remove('warning');
+            timeLeft = 60;
+            timerDisplay.textContent = timeLeft;
+        }
+
+        // Обработка клика по ответу
+        function handleAnswerClick(selectedIndex, selectedBtn) {
+            if (!gameActive || isAnswered) return;
+            isAnswered = true;
+            stopTimer();
+
+            const currentQ = questions[currentIndex];
+            const isCorrect = (selectedIndex === currentQ.correct);
+
+            if (isCorrect) {
+                correctCount++;
+                selectedBtn.classList.add('correct-guess');
+            } else {
+                selectedBtn.classList.add('wrong-guess');
+                // Подсвечиваем правильный ответ
+                const allButtons = document.querySelectorAll('.answer-btn');
+                allButtons[currentQ.correct].classList.add('correct-guess');
+            }
+
+            // Блокируем все кнопки
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+
+            // Через 1.2 секунды переходим к следующему вопросу
+            setTimeout(() => {
+                if (gameActive) {
+                    moveToNextQuestion();
+                }
+            }, 1200);
+        }
+
+        // Показ финального экрана
+        function showResults() {
+            stopTimer();
+            gameActive = false;
+            isAnswered = true;
+
+            quizScreen.classList.add('hidden');
+            resultScreen.style.display = 'flex';
+            finalScore.textContent = correctCount;
+        }
+
+        // Инициализация при загрузке
+        function init() {
+            // Запускаем игру один раз
+            currentIndex = 0;
+            correctCount = 0;
+            timeLeft = 60;
+            isAnswered = false;
+            gameActive = true;
+
+            resultScreen.style.display = 'none';
+            quizScreen.classList.remove('hidden');
+
+            renderQuestion(0);
+            timerDisplay.classList.remove('warning');
+            timerDisplay.textContent = timeLeft;
+            startTimer();
+        }
+
+        // Запускаем после полной загрузки DOM
+        window.addEventListener('load', init);
+    })();
+</script>
+</body>
+</html>
